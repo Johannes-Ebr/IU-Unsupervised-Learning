@@ -1,0 +1,152 @@
+The three SQL-queries:
+
+
+
+
+
+
+
+1. NULL values: count and percentage per column
+
+
+SELECT
+    COUNT(*) AS total_rows,
+
+    SUM("id" IS NULL) AS id_null,
+    ROUND(100.0 * SUM("id" IS NULL) / NULLIF(COUNT(*), 0), 2) AS id_null_percent,
+
+    SUM("submitter" IS NULL) AS submitter_null,
+    ROUND(100.0 * SUM("submitter" IS NULL) / NULLIF(COUNT(*), 0), 2) AS submitter_null_percent,
+
+    SUM("authors" IS NULL) AS authors_null,
+    ROUND(100.0 * SUM("authors" IS NULL) / NULLIF(COUNT(*), 0), 2) AS authors_null_percent,
+
+    SUM("title" IS NULL) AS title_null,
+    ROUND(100.0 * SUM("title" IS NULL) / NULLIF(COUNT(*), 0), 2) AS title_null_percent,
+
+    SUM("comments" IS NULL) AS comments_null,
+    ROUND(100.0 * SUM("comments" IS NULL) / NULLIF(COUNT(*), 0), 2) AS comments_null_percent,
+
+    SUM("journal-ref" IS NULL) AS journal_ref_null,
+    ROUND(100.0 * SUM("journal-ref" IS NULL) / NULLIF(COUNT(*), 0), 2) AS journal_ref_null_percent,
+
+    SUM("doi" IS NULL) AS doi_null,
+    ROUND(100.0 * SUM("doi" IS NULL) / NULLIF(COUNT(*), 0), 2) AS doi_null_percent,
+
+    SUM("report-no" IS NULL) AS report_no_null,
+    ROUND(100.0 * SUM("report-no" IS NULL) / NULLIF(COUNT(*), 0), 2) AS report_no_null_percent,
+
+    SUM("categories" IS NULL) AS categories_null,
+    ROUND(100.0 * SUM("categories" IS NULL) / NULLIF(COUNT(*), 0), 2) AS categories_null_percent,
+
+    SUM("license" IS NULL) AS license_null,
+    ROUND(100.0 * SUM("license" IS NULL) / NULLIF(COUNT(*), 0), 2) AS license_null_percent,
+
+    SUM("abstract" IS NULL) AS abstract_null,
+    ROUND(100.0 * SUM("abstract" IS NULL) / NULLIF(COUNT(*), 0), 2) AS abstract_null_percent,
+
+    SUM("versions" IS NULL) AS versions_null,
+    ROUND(100.0 * SUM("versions" IS NULL) / NULLIF(COUNT(*), 0), 2) AS versions_null_percent,
+
+    SUM("update_date" IS NULL) AS update_date_null,
+    ROUND(100.0 * SUM("update_date" IS NULL) / NULLIF(COUNT(*), 0), 2) AS update_date_null_percent,
+
+    SUM("authors_parsed" IS NULL) AS authors_parsed_null,
+    ROUND(100.0 * SUM("authors_parsed" IS NULL) / NULLIF(COUNT(*), 0), 2) AS authors_parsed_null_percent
+
+FROM papers;
+
+
+
+
+
+
+
+
+
+
+2. Total number of rows
+
+
+SELECT COUNT(*) AS total_rows
+FROM papers;
+
+
+
+
+
+
+
+3. Number of distinct entries per column
+
+
+SELECT
+    COUNT(DISTINCT "id") AS id_distinct,
+    COUNT(DISTINCT "submitter") AS submitter_distinct,
+    COUNT(DISTINCT "authors") AS authors_distinct,
+    COUNT(DISTINCT "title") AS title_distinct,
+    COUNT(DISTINCT "comments") AS comments_distinct,
+    COUNT(DISTINCT "journal-ref") AS journal_ref_distinct,
+    COUNT(DISTINCT "doi") AS doi_distinct,
+    COUNT(DISTINCT "report-no") AS report_no_distinct,
+    COUNT(DISTINCT "categories") AS categories_distinct,
+    COUNT(DISTINCT "license") AS license_distinct,
+    COUNT(DISTINCT "abstract") AS abstract_distinct,
+    COUNT(DISTINCT "versions") AS versions_distinct,
+    COUNT(DISTINCT "update_date") AS update_date_distinct,
+    COUNT(DISTINCT "authors_parsed") AS authors_parsed_distinct
+FROM papers;
+
+
+
+
+
+
+
+
+
+
+Python script (executes the queries from text files and saves results as CSV). Change the five paths if necessary:
+
+
+
+
+
+
+
+
+import csv
+import sqlite3
+from tqdm import tqdm
+
+DB_FILE = r"C:\Users\johan\Desktop\Unsupervised\in DB umgewandelt\arxiv_metadata.sqlite"
+OUTPUT_FILE = r"C:\Users\johan\Desktop\Unsupervised\in DB umgewandelt\evaluation_script_7.csv"
+
+queries = [
+    ("NULL values", r"C:\Users\johan\Desktop\Unsupervised\in DB umgewandelt\query1.txt"),
+    ("Row count", r"C:\Users\johan\Desktop\Unsupervised\in DB umgewandelt\query2.txt"),
+    ("Distinct entries", r"C:\Users\johan\Desktop\Unsupervised\in DB umgewandelt\query3.txt"),
+]
+
+with sqlite3.connect(DB_FILE) as connection, open(
+    OUTPUT_FILE, "w", newline="", encoding="utf-8-sig"
+) as file:
+    cursor = connection.cursor()
+    csv_writer = csv.writer(file)
+
+    for title, file_path in queries:
+        with open(file_path, "r", encoding="utf-8-sig") as query_file:
+            query = query_file.read().strip()
+
+        cursor.execute(query)
+
+        csv_writer.writerow([title])
+        csv_writer.writerow([column[0] for column in cursor.description])
+
+        for row in tqdm(cursor, desc=title, unit="rows"):
+            csv_writer.writerow(row)
+
+        csv_writer.writerow([])
+
+print("Done. The evaluation is in:")
+print(OUTPUT_FILE)

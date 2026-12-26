@@ -1,0 +1,42 @@
+1. Install WSL2
+2. Create the python environment and set up the venv-environment:
+Open Powershell and enter:
+wsl
+Then:
+sudo apt update && sudo apt install -y python3-venv python3-pip python3-dev build-essential
+Then: 
+cd ~
+mkdir  wsl-IU-unsupervised
+(This creates the project folder under: \\wsl.localhost\Ubuntu\home\<user_name>)
+Then:
+cd  wsl-IU-unsupervised
+python3 -m venv .venv
+(this creates a .venv folder in wsl-IU-unsupervised)
+
+3. Activate the venv
+source .venv/bin/activate
+
+4. Create a requirements.txt in the “wsl-IU-unsupervised”-folder with the following content:
+
+hdbscan~=0.8.44
+joblib~=1.6.0
+numpy~=2.5.5
+scikit-learn~=1.9.1
+scipy~=1.18.1
+tqdm~=4.70.1
+umap-learn~=0.6.0
+
+Note: the package names “umap-learn” and “scikit-learn” deviate from the import-names used in the script (“umap” and “sklearn”). This means, to get the “umap” and “sklearn” which are used in the script, the names “umap-learn” and “scikit-learn” need to be used in the requirements.txt.
+
+5. Install the requirements.txt:
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
+
+6. Run the script: To start the ML pipeline in the 15th/16th/17th script enter the following commands. The first three commands can be skipped if you’ve already started WSL2, navigated to the folder and activated the venv:
+wsl
+cd
+cd ~/wsl-IU-unsupervised/
+source .venv/bin/activate
+python3 script.py
+
+This means, to execute the last command you need to create a “script.py” file in  “wsl-IU-unsupervised”. The content of this script can be the 15th, 16th or (best option:), the 17th script.
